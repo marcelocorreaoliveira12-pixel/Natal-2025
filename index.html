@@ -1,0 +1,228 @@
+
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>🎄 Sorteio de Amigo Oculto 🎁</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: url('https://images.unsplash.com/photo-1607082349566-187b6a1f9f5b?auto=format&fit=crop&w=1350&q=80') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 3em;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 6px #000;
+    }
+    p {
+      font-size: 1.2em;
+      margin-bottom: 20px;
+      text-shadow: 1px 1px 3px #000;
+    }
+    input, button {
+      padding: 12px;
+      margin: 8px;
+      border-radius: 8px;
+      border: none;
+      font-size: 1em;
+    }
+    input {
+      width: 260px;
+    }
+    button {
+      cursor: pointer;
+      background-color: #e63946;
+      color: #fff;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+    button:disabled {
+      background-color: #999;
+      cursor: not-allowed;
+    }
+    button:hover:enabled {
+      background-color: #d62828;
+    }
+    #lista, #linksWhatsApp {
+      margin-top: 20px;
+      font-size: 1.1em;
+      background: rgba(0,0,0,0.5);
+      padding: 15px;
+      border-radius: 8px;
+      display: inline-block;
+      text-align: left;
+    }
+    #contador {
+      margin-top: 10px;
+      font-size: 1.2em;
+      color: #f1faee;
+      font-weight: bold;
+    }
+    footer {
+      margin-top: 30px;
+      font-size: 0.9em;
+      color: #f1faee;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎄 Amigo Oculto de Natal 🎁</h1>
+  <p>Adicione os nomes, aguarde todos se inscreverem e depois clique em <strong>Sortear</strong>!</p>
+
+  <!-- Campo para adicionar nomes -->
+  <input type="text" id="nome" placeholder="Digite seu nome">
+  <button onclick="adicionarNome()">Adicionar</button>
+  <button id="btnSortear" onclick="sortear()" disabled>Sortear</button>
+
+  <div id="contador">Participantes: 0</div>
+  <div id="lista"><strong>Nomes inscritos:</strong><br><em>Ninguém ainda</em></div>
+
+  <!-- Campo para consultar resultado -->
+  <h2 style="margin-top:30px;">🔍 Consultar meu sorteio</h2>
+  <input type="text" id="consulta" placeholder="Digite seu nome">
+  <button onclick="mostrarResultado()">Ver meu amigo oculto</button>
+
+  <!-- Botões para compartilhar -->
+  <h2 style="margin-top:30px;">📲 Compartilhar</h2>
+  <button onclick="compartilharWhatsApp()">Compartilhar no WhatsApp</button>
+  <button onclick="copiarLink()">Copiar link</button>
+  <button onclick="gerarLinksWhatsApp()">Gerar links personalizados</button>
+  <button onclick="baixarLinksTXT()">Baixar links em TXT</button>
+
+  <div id="linksWhatsApp"></div>
+
+  <script>
+    let participantes = [];
+    let sorteio = {};
+    let sorteioRealizado = false;
+    const minParticipantes = 5;
+
+    function atualizarLista() {
+      const listaDiv = document.getElementById("lista");
+      if (participantes.length === 0) {
+        listaDiv.innerHTML = "<strong>Nomes inscritos:</strong><br><em>Ninguém ainda</em>";
+      } else {
+        listaDiv.innerHTML = "<strong>Nomes inscritos:</strong><br>" + participantes.join("<br>");
+      }
+    }
+
+    function adicionarNome() {
+      const nome = document.getElementById("nome").value.trim();
+      if (!nome) {
+        alert("⚠️ O nome não pode estar vazio! 🎅 Digite algo antes de adicionar.");
+        return;
+      }
+      if (participantes.includes(nome)) {
+        alert("🎄 Ops! Esse nome já está na lista. Tente outro! 😉");
+        return;
+      }
+      participantes.push(nome);
+      document.getElementById("contador").innerText = "Participantes: " + participantes.length;
+      atualizarLista();
+      document.getElementById("nome").value = "";
+
+      if (participantes.length >= minParticipantes) {
+        document.getElementById("btnSortear").disabled = false;
+      }
+    }
+
+    function sortear() {
+      let embaralhados = [...participantes].sort(() => Math.random() - 0.5);
+
+      for (let i = 0; i < participantes.length; i++) {
+        if (participantes[i] === embaralhados[i]) {
+          return sortear();
+        }
+      }
+
+      for (let i = 0; i < participantes.length; i++) {
+        sorteio[participantes[i]] = embaralhados[i];
+      }
+
+      sorteioRealizado = true;
+      alert("✅ Sorteio realizado com sucesso! Agora você pode gerar os links para WhatsApp.");
+    }
+
+    function mostrarResultado() {
+      const nome = document.getElementById("consulta").value.trim();
+      if (!sorteioRealizado) {
+        alert("⚠️ O sorteio ainda não foi realizado. Aguarde até que todos se inscrevam!");
+        return;
+      }
+      if (sorteio[nome]) {
+        alert("🎅 " + nome + ", você tirou: " + sorteio[nome] + " 🎄 Feliz Natal!");
+      } else {
+        alert("Nome não encontrado ou não está na lista de participantes.");
+      }
+    }
+
+    function compartilharWhatsApp() {
+      const url = window.location.href;
+      const mensagem = encodeURIComponent(
+        "🎅 Ho Ho Ho! 🎄 Venha participar do nosso Amigo Oculto de Natal! 🎁\n" +
+        "Clique aqui para entrar no clima natalino: " + url + "\n" +
+        "✨ Prepare seu presente e mantenha o segredo! 😉"
+      );
+      window.open("https://wa.me/?text=" + mensagem, "_blank");
+    }
+
+    function copiarLink() {
+      const url = window.location.href;
+      navigator.clipboard.writeText(url).then(() => {
+        alert("✅ Link copiado para a área de transferência!");
+      }).catch(() => {
+        alert("❌ Não foi possível copiar o link.");
+      });
+    }
+
+    function gerarLinksWhatsApp() {
+      if (!sorteioRealizado) {
+        alert("⚠️ Primeiro realize o sorteio!");
+        return;
+      }
+
+      const linksDiv = document.getElementById("linksWhatsApp");
+      linksDiv.innerHTML = "<h3>Links personalizados para WhatsApp:</h3>";
+
+      for (let pessoa in sorteio) {
+        const mensagem = encodeURIComponent(`🎅 Ho Ho Ho! ${pessoa}, você tirou: ${sorteio[pessoa]} 🎄 Feliz Natal!`);
+        const link = `https://wa.me/?text=${mensagem}`;
+        linksDiv.innerHTML += `<p><strong>${pessoa}:</strong> <a href="${link}" target="_blank">${link}</a></p>`;
+      }
+    }
+
+    function baixarLinksTXT() {
+      if (!sorteioRealizado) {
+        alert("⚠️ Primeiro realize o sorteio!");
+        return;
+      }
+
+      let conteudo = "Links personalizados para WhatsApp:\n\n";
+      for (let pessoa in sorteio) {
+        const mensagem = encodeURIComponent(`🎅 Ho Ho Ho! ${pessoa}, você tirou: ${sorteio[pessoa]} 🎄 Feliz Natal!`);
+        const link = `https://wa.me/?text=${mensagem}`;
+        conteudo += `${pessoa}: ${link}\n`;
+      }
+
+      const blob = new Blob([conteudo], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "links_amigo_oculto.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    atualizarLista();
+  </script>
+
+  <footer>
+    🎁 Desenvolvido para espalhar alegria neste Natal! 🎄
+  </footer>
+</body>
+</html>
